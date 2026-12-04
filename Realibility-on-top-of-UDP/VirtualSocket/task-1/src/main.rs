@@ -12,8 +12,10 @@ fn main() -> Result<()> {
     loop {
         let result = socket.receive(&mut buffer)?;
         match result {
-            ReceiveResult::Received(message, sender) => {
-                if message == "exit" {
+            ReceiveResult::Received(data, sender) => {
+                let message = String::from_utf8_lossy(&data);
+
+                if message.trim() == "exit" {
                     println!("Client {sender} requested shutdown. Stopping server...");
                     break;
                 }
