@@ -52,7 +52,7 @@ impl VirtualSocket {
         corrupt_rate < 20
     }
 
-    // corrupts packet from random bytes random bit
+    // corrupts packet random bit in random byte
     fn corrupt_packet(&self, buffer: &mut [u8], size: usize) {
         if size == 0 { return; }
 
@@ -64,12 +64,12 @@ impl VirtualSocket {
 
     // random delay 0-2000ms
     fn random_delay(&self) -> Duration {
-        let delay = self.random_range(0, 2000);
+        let delay = self.random_range(0, 2001);
         Duration::from_millis(delay as u64)
     }
 
     fn random_range(&self, min: usize, max: usize) -> usize {
-        if min > max { return min; }
+        if min >= max { return min; }
 
         let mut rng = rand::rng();
         rng.random_range(min..max)
