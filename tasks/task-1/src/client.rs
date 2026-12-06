@@ -1,8 +1,9 @@
-use std::net::UdpSocket;
 use std::io::{stdin, stdout, Result, Write};
+use server::reliability::packet::{Packet, PacketType};
+use server::virtual_socket::{VirtualSocket, VirtualSocketConfig};
 
 fn main() -> Result<()> {
-    let socket = UdpSocket::bind("127.0.0.1:0")?;
+    let socket = VirtualSocket::new("127.0.0.1:0", VirtualSocketConfig::corrupt_percent_only(0))?;
     let server_address = "127.0.0.1:8080";
 
     println!("UDP client started.");
@@ -18,8 +19,8 @@ fn main() -> Result<()> {
         stdin().read_line(&mut message)?;
 
         message = message.trim().to_string();
-
-        socket.send_to(message.as_bytes(), server_address)?;
+        let packet = Packet::new(PacketType::Data, 0, message.as_bytes().to_vec());
+        socket.send_to(&packet.to_bytes(), server_address)?;
 
         println!("Message sent: {message}");
         println!();

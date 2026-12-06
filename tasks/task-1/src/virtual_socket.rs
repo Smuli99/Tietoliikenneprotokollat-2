@@ -29,6 +29,28 @@ impl Default for VirtualSocketConfig {
     }
 }
 
+impl VirtualSocketConfig {
+    pub fn drop_percent_only(drop_percent: usize) -> Self {
+        Self {
+            drop_percent,
+            corrupt_percent: 0,
+            delay_percent: 0,
+            min_delay_ms: 0,
+            max_delay_ms: 0,
+        }
+    }
+    
+    pub fn corrupt_percent_only(corrupt_percent: usize) -> Self {
+        Self {
+            drop_percent: 0,
+            corrupt_percent,
+            delay_percent: 0,
+            min_delay_ms: 0,
+            max_delay_ms: 0,
+        }
+    }
+}
+
 pub struct VirtualSocket {
     socket: UdpSocket,
     config: VirtualSocketConfig,
