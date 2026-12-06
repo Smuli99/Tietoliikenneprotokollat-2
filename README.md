@@ -1,4 +1,5 @@
-## Communication protocols 2
+## Positive and Negative ACKs
 
-This repository is a submission repository for the Communication Protocols 2 course.
-It contains the coursework and assignment returns.
+### Task
+
+Reliable data transfer with positive and negative ACKs
