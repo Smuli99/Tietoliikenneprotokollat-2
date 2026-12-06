@@ -1,10 +1,8 @@
-mod virtual_socket;
-
 use std::io::Result;
-use crate::virtual_socket::{ ReceiveResult, VirtualSocket };
+use server::virtual_socket::{ReceiveResult, VirtualSocket, VirtualSocketConfig};
 
 fn main() -> Result<()> {
-    let socket = VirtualSocket::new("127.0.0.1:8080")?;
+    let socket = VirtualSocket::new("127.0.0.1:8080", VirtualSocketConfig::default())?;
     println!("Virtual Socket server is running on port 8080...");
 
     let mut buffer = [0; 1024];

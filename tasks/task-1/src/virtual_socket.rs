@@ -9,14 +9,35 @@ pub enum ReceiveResult {
     Dropped,
 }
 
+pub struct VirtualSocketConfig {
+    pub drop_percent: usize,
+    pub corrupt_percent: usize,
+    pub delay_percent: usize,
+    pub min_delay_ms: usize,
+    pub max_delay_ms: usize,
+}
+
+impl Default for VirtualSocketConfig {
+    fn default() -> Self {
+        Self {
+            drop_percent: 30,
+            corrupt_percent: 20,
+            delay_percent: 100,
+            min_delay_ms: 0,
+            max_delay_ms: 2000,
+        }
+    }
+}
+
 pub struct VirtualSocket {
     socket: UdpSocket,
+    config: VirtualSocketConfig,
 }
 
 impl VirtualSocket {
-    pub fn new(address: &str) -> Result<Self> {
+    pub fn new(address: &str, config: VirtualSocketConfig) -> Result<Self> {
         let socket = UdpSocket::bind(address)?;
-        Ok(Self { socket })
+        Ok(Self { socket, config })
     }
 
     pub fn receive(&self, buffer: &mut [u8]) -> Result<ReceiveResult> {
@@ -28,7 +49,9 @@ impl VirtualSocket {
         }
 
         // random delay
-        thread::sleep(self.random_delay());
+        if self.should_delay_packet() {
+            thread::sleep(self.random_delay());
+        }
 
         // random bit error
         if self.should_corrupt_packet() {
@@ -40,16 +63,21 @@ impl VirtualSocket {
         Ok(ReceiveResult::Received(data, sender))
     }
 
-    // drops packet 30% of the time
     fn should_drop_packet(&self) -> bool {
-        let drop_rate = self.random_range(0, 100);
-        drop_rate < 30
+        self.random_event(self.config.drop_percent)
     }
 
-    // corrupts packet 20% of the time
     fn should_corrupt_packet(&self) -> bool {
-        let corrupt_rate = self.random_range(0, 100);
-        corrupt_rate < 20
+        self.random_event(self.config.corrupt_percent)
+    }
+
+    fn should_delay_packet(&self) -> bool {
+        self.random_event(self.config.delay_percent)
+    }
+
+    fn random_event(&self, percent: usize) -> bool {
+        let mut rng = rand::rng();
+        rng.random_range(0..100) < percent
     }
 
     // corrupts packet random bit in random byte
@@ -62,9 +90,8 @@ impl VirtualSocket {
         buffer[byte_index] ^= 1 << bit_index;
     }
 
-    // random delay 0-2000ms
     fn random_delay(&self) -> Duration {
-        let delay = self.random_range(0, 2001);
+        let delay = self.random_range(self.config.min_delay_ms, self.config.max_delay_ms);
         Duration::from_millis(delay as u64)
     }
 
@@ -73,5 +100,18 @@ impl VirtualSocket {
 
         let mut rng = rand::rng();
         rng.random_range(min..max)
+    }
+
+    pub fn local_addr(&self) -> Result<SocketAddr> {
+        self.socket.local_addr()
+    }
+
+    pub fn send_to(&self, data: &[u8], address: &str) -> Result<()> {
+        self.socket.send_to(data, address)?;
+        Ok(())
+    }
+
+    pub fn set_read_timeout(&self, timeout: Option<Duration>) -> Result<()> {
+        self.socket.set_read_timeout(timeout)
     }
 }
