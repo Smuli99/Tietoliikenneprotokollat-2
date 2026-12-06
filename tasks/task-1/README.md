@@ -1,8 +1,14 @@
 ## Positive and Negative ACKs
 
-### Task
+### Tasks
 
-Add to your data packet some method for detecting at least a single bit error, e.g. CRC8, you can use possible built-in methods in programming languages.
+1. Add to your data packet some method for detecting at least a single bit error, e.g. CRC8, you can use possible built-in methods in programming languages.
+
+2. Reliable data transfer with positive and negative ACKs
+
+3. Reliable data transfer with only positive ACKs
+
+4. Reliable data transfer with only negative ACKs
    
 ### Running the application
 
