@@ -1,9 +1,18 @@
 use std::io::{stdin, stdout, Result, Write};
-use server::reliability::packet::{Packet, PacketType};
-use server::virtual_socket::{VirtualSocket, VirtualSocketConfig};
+
+use server::reliability::protocol::Mode;
+use server::reliability::Reliability;
+use server::virtual_socket::VirtualSocketConfig;
+
+const MAX_MESSAGE_LEN: usize = 1000;
 
 fn main() -> Result<()> {
-    let socket = VirtualSocket::new("127.0.0.1:0", VirtualSocketConfig::corrupt_percent_only(0))?;
+    let mut sender = Reliability::new(
+        "127.0.0.1:0",
+        VirtualSocketConfig::corrupt_percent_only(30),
+        Mode::AckNack
+    )?;
+
     let server_address = "127.0.0.1:8080";
 
     println!("UDP client started.");
@@ -18,11 +27,22 @@ fn main() -> Result<()> {
         stdout().flush()?;
         stdin().read_line(&mut message)?;
 
-        message = message.trim().to_string();
-        let packet = Packet::new(PacketType::Data, 0, message.as_bytes().to_vec());
-        socket.send_to(&packet.to_bytes(), server_address)?;
+        let message = message.trim();
 
-        println!("Message sent: {message}");
+        if message.len() > MAX_MESSAGE_LEN {
+            println!("Message too long (max {MAX_MESSAGE_LEN} bytes).");
+            continue;
+        }
+
+        match sender.send_reliably(message.as_bytes(), server_address) {
+            Ok(()) => println!("Message delivered: {message}"),
+            Err(e) if message == "exit" => {
+                // palvelin voi sulkeutua ennen kuin viimeinen ACK pääsi perille
+                println!("No confirmation for 'exit' ({e}), server has probably stopped.");
+            }
+            Err(e) => println!("Sending message failed: {e}"),
+        }
+
         println!();
 
         if message == "exit" {
@@ -32,6 +52,5 @@ fn main() -> Result<()> {
     }
 
     println!("Client stopped.");
-
     Ok(())
 }

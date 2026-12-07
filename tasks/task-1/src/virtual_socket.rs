@@ -9,6 +9,7 @@ pub enum ReceiveResult {
     Dropped,
 }
 
+#[derive(Debug, Clone, Copy)]
 pub struct VirtualSocketConfig {
     pub drop_percent: usize,
     pub corrupt_percent: usize,
