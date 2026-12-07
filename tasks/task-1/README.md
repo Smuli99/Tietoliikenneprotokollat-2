@@ -1,6 +1,4 @@
-### Running the application
-
-The application consists of a UDP server and a client. Start the server first, then launch the client in a separate terminal.
+## Running the application
 
 ### 1. Start the server
 
