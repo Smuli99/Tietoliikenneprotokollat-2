@@ -1,4 +1,5 @@
-## Communication protocols 2
+## Positive and Negative ACKs
 
-This repository is a submission repository for the Communication Protocols 2 course.
-It contains the coursework and assignment returns.
+**Task:** Add a method to your data packet for detecting at least a single bit error (e.g. CRC8). &#9989;
+
+[View CRC8 implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/crc/tasks/task-1)
