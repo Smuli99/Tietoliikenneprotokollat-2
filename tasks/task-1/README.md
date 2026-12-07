@@ -1,9 +1,3 @@
-## Positive and Negative ACKs
-
-### Task
-
-Add to your data packet some method for detecting at least a single bit error, e.g. CRC8, you can use possible built-in methods in programming languages.
-   
 ### Running the application
 
 The application consists of a UDP server and a client. Start the server first, then launch the client in a separate terminal.
