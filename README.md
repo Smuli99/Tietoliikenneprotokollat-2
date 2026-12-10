@@ -14,5 +14,7 @@ Add a method to your data packet for detecting at least a single bit error (e.g.
 
 **3. Reliable data transfer with only positive ACKs**
 
+[View ACK-ONLY implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/ack-only/tasks/task-1) &#9989;
+
 **4. Reliable data transfer with only negative ACKs**
 
