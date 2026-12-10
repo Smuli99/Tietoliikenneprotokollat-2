@@ -4,13 +4,13 @@ The application consists of a UDP server and a client. Start the server first, t
 
 ### 1. Start the server
 
-```cargo run --bin server```
+```cargo run --bin server "ack-only"```
 
 ### 2. Start the client
 
 Open another terminal in the same project directory and run:
 
-```cargo run --bin client```
+```cargo run --bin client "ack-only```
 
 ### 3. Send messages
 
