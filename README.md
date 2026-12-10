@@ -2,16 +2,17 @@
 
 ### Tasks
 
-**1. CRC8 &#9989;**
+**1. CRC8**
 
 Add a method to your data packet for detecting at least a single bit error (e.g. CRC8).
 
-[View CRC8 implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/crc/tasks/task-1)
+[View CRC8 implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/crc/tasks/task-1) &#9989;
 
-**2. Reliable data transfer with positive and negative ACKs** &#9989;
+**2. Reliable data transfer with positive and negative ACKs** 
 
-[View ACK/NACK implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/ack-nack/tasks/task-1)
+[View ACK/NACK implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/ack-nack/tasks/task-1) &#9989;
 
 **3. Reliable data transfer with only positive ACKs**
 
 **4. Reliable data transfer with only negative ACKs**
+

@@ -1,7 +1,20 @@
 use crate::reliability::packet::{Packet, PacketType};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Mode { AckNack }
+pub enum Mode {
+    AckNack,
+    AckOnly,
+}
+
+impl Mode {
+    pub fn from_arg(arg: &str) -> Option<Mode> {
+        match arg.trim().to_lowercase().as_str()  { 
+            "ack-nack" => Some(Mode::AckNack),
+            "ack-only" => Some(Mode::AckOnly),
+            _ => None,
+        }
+    }
+}
 
 fn parse(bytes: &[u8]) -> Option<Packet> {
     Packet::from_bytes(bytes).filter(|packet| packet.is_valid())
@@ -28,7 +41,7 @@ impl Sender {
 
     pub fn on_reply(&mut self, reply: Option<&[u8]>) -> bool {
         let delivered = match self.mode {
-            Mode::AckNack => matches!(
+            Mode::AckNack | Mode::AckOnly => matches!(
                 reply.and_then(parse),
                 Some(packet)
                     if packet.packet_type == PacketType::Ack
@@ -76,6 +89,7 @@ impl Receiver {
     fn reply_to_corrupted(&self) -> Vec<u8> {
         match self.mode {
             Mode::AckNack => control(PacketType::Nack, self.expected),
+            Mode::AckOnly => control(PacketType::Ack, self.expected ^ 1),
         }
     }
 }

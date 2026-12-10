@@ -118,6 +118,40 @@ fn receiver_ignores_ack_and_nack_packets() {
     }
 }
 
+//----------- Ack Only ----------------
+
+#[test]
+fn ack_only_receiver_acks_previous_seq_when_corrupted() {
+    let mut receiver = Receiver::new(Mode::AckOnly);
+    let (reply, payload) = receiver.on_packet(&corrupt(data(0, b"hello")));
+
+    let reply = parse(&reply.unwrap());
+    assert_eq!(reply.packet_type, PacketType::Ack); // ei koskaan NACK
+    assert_eq!(reply.sequence_number, 1);           // expected = 0, joten edellinen oli 1
+    assert!(payload.is_none());
+}
+
+#[test]
+fn ack_only_receiver_acks_last_good_seq_after_a_delivery() {
+    let mut receiver = Receiver::new(Mode::AckOnly);
+    receiver.on_packet(&data(0, b"one"));
+
+    let (reply, _) = receiver.on_packet(&corrupt(data(1, b"two")));
+    let reply = parse(&reply.unwrap());
+
+    assert_eq!(reply.packet_type, PacketType::Ack);
+    assert_eq!(reply.sequence_number, 0);
+}
+
+#[test]
+fn ack_only_sender_treats_old_ack_as_failure() {
+    let mut sender = Sender::new(Mode::AckOnly);
+    let old_ack = control(PacketType::Ack, 1);
+
+    assert!(!sender.on_reply(Some(old_ack.as_slice())));
+    assert_eq!(parse(&sender.data_packet(b"x")).sequence_number, 0);
+}
+
 // ---------- Lähettäjä + vastaanottaja yhdessä, rikkova kanava välissä ----------
 
 // Rikkoo yhden bitin niistä paketeista (data ja vastaukset yhteensä),
@@ -138,12 +172,16 @@ impl Channel {
     }
 }
 
+fn modes() -> Vec<Mode> {
+    vec![Mode::AckNack, Mode::AckOnly]
+}
+
 // Siirtää viestit lähettäjältä vastaanottajalle ja palauttaa sen,
 // mitä vastaanottajan sovellus sai.
-fn transfer(messages: &[&str], broken: &[usize]) -> Vec<String> {
+fn transfer(mode: Mode, messages: &[&str], broken: &[usize]) -> Vec<String> {
     let mut channel = Channel { count: 0, broken: broken.to_vec() };
-    let mut sender = Sender::new(Mode::AckNack);
-    let mut receiver = Receiver::new(Mode::AckNack);
+    let mut sender = Sender::new(mode);
+    let mut receiver = Receiver::new(mode);
     let mut received = Vec::new();
 
     for message in messages {
@@ -174,24 +212,31 @@ const MESSAGES: [&str; 4] = ["one", "two", "three", "four"];
 
 #[test]
 fn transfer_works_without_errors() {
-    assert_eq!(transfer(&MESSAGES, &[]), MESSAGES);
+    for mode in modes() {
+        assert_eq!(transfer(mode, &MESSAGES, &[]), MESSAGES);
+    }
 }
 
 #[test]
 fn any_single_corrupted_packet_is_recovered() {
-    // Rikkoo vuorollaan jokaisen paketin: datan, ACKin ja NACKin.
-    for broken in 0..12 {
-        assert_eq!(transfer(&MESSAGES, &[broken]), MESSAGES, "packet #{broken} corrupted");
+    for mode in modes() {
+        for broken in 0..12 {
+            assert_eq!(
+                transfer(mode, &MESSAGES, &[broken]),
+                MESSAGES,
+                "packet #{broken} corrupted"
+            );
+        }
     }
 }
 
 #[test]
 fn several_consecutive_errors_are_recovered() {
-    assert_eq!(transfer(&MESSAGES, &[0, 1, 2]), MESSAGES);
+    assert_eq!(transfer(Mode::AckNack, &MESSAGES, &[0, 1, 2]), MESSAGES);
 }
 
 #[test]
 fn every_third_packet_corrupted() {
     let broken: Vec<usize> = (0..60).step_by(3).collect();
-    assert_eq!(transfer(&MESSAGES, &broken), MESSAGES);
+    assert_eq!(transfer(Mode::AckNack, &MESSAGES, &broken), MESSAGES);
 }
