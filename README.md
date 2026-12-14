@@ -1,4 +1,4 @@
-## Reliable Transport protocol &#9989;
+## Reliable Transport Protocol &#9989;
 
 Now make a fully reliable transport protocol on top of UDP. For help refer to e.g. Kurose & Ross: Computer Networking: A Top-Down Approach Chapter 3.4. and version 3.0 of the reliable transport protocol. This protocol is also without pipelining.
 
