@@ -4,6 +4,7 @@ use crate::reliability::packet::{Packet, PacketType};
 pub enum Mode {
     AckNack,
     AckOnly,
+    NackOnly,
 }
 
 impl Mode {
@@ -11,6 +12,7 @@ impl Mode {
         match arg.trim().to_lowercase().as_str()  { 
             "ack-nack" => Some(Mode::AckNack),
             "ack-only" => Some(Mode::AckOnly),
+            "nack-only" => Some(Mode::NackOnly),
             _ => None,
         }
     }
@@ -47,6 +49,14 @@ impl Sender {
                     if packet.packet_type == PacketType::Ack
                         && packet.sequence_number == self.seq
             ),
+
+            Mode::NackOnly => match reply {
+                None => true,
+                Some(bytes) => match parse(bytes) {
+                    None => false,
+                    Some(packet) => packet.packet_type != PacketType::Nack
+                },
+            },
         };
 
         if delivered {
@@ -76,7 +86,12 @@ impl Receiver {
             return (None, None);
         }
 
-        let reply = Some(control(PacketType::Ack, packet.sequence_number));
+        let reply = match self.mode {
+            Mode::AckNack | Mode::AckOnly => {
+                Some(control(PacketType::Ack, packet.sequence_number))
+            }
+            Mode::NackOnly => None,
+        };
 
         if packet.sequence_number == self.expected {
             self.expected ^= 1;
@@ -88,7 +103,7 @@ impl Receiver {
 
     fn reply_to_corrupted(&self) -> Vec<u8> {
         match self.mode {
-            Mode::AckNack => control(PacketType::Nack, self.expected),
+            Mode::AckNack | Mode::NackOnly => control(PacketType::Nack, self.expected),
             Mode::AckOnly => control(PacketType::Ack, self.expected ^ 1),
         }
     }
