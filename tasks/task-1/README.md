@@ -21,6 +21,6 @@ To stop the application, type ```exit``` in the client terminal.
 Set the enviroment varible `RDT_TRACE` to see which packets are sent and received
 
 ```
-RDT_TRACE=1 cargo run --bin server -- nack-only
-RDT_TRACE=1 cargo run --bin client -- nack-only
+RDT_TRACE=1 cargo run --bin server
+RDT_TRACE=1 cargo run --bin client
 ```
