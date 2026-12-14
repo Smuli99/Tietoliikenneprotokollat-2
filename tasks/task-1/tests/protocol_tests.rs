@@ -152,6 +152,63 @@ fn ack_only_sender_treats_old_ack_as_failure() {
     assert_eq!(parse(&sender.data_packet(b"x")).sequence_number, 0);
 }
 
+// ---------- Nack Only --------------
+
+#[test]
+fn nack_only_receiver_is_silent_for_good_packet() {
+    let mut recevicer = Receiver::new(Mode::NackOnly);
+    let (reply, payload) = recevicer.on_packet(&data(0, b"hei"));
+
+    assert!(reply.is_none());
+    assert_eq!(payload, Some(b"hei".to_vec()));
+}
+
+#[test]
+fn nack_only_receiver_sends_nack_with_expected_seq_when_corrupted() {
+    let mut receiver = Receiver::new(Mode::NackOnly);
+    let (reply, payload) = receiver.on_packet(&corrupt(data(0, b"hei")));
+
+    let reply = parse(&reply.unwrap());
+    assert_eq!(reply.packet_type, PacketType::Nack);
+    assert_eq!(reply.sequence_number, 0);
+    assert!(payload.is_none());
+}
+
+#[test]
+fn nack_only_receiver_discards_duplicate_silently() {
+    let mut receiver = Receiver::new(Mode::NackOnly);
+    receiver.on_packet(&data(0, b"x"));
+
+    let (reply, payload) = receiver.on_packet(&data(0, b"x"));
+    assert!(reply.is_none());
+    assert!(payload.is_none());
+}
+
+#[test]
+fn nack_only_sender_treats_silence_as_success() {
+    let mut sender = Sender::new(Mode::NackOnly);
+
+    assert!(sender.on_reply(None));
+    assert_eq!(parse(&sender.data_packet(b"x")).sequence_number, 1);
+}
+
+#[test]
+fn nack_only_sender_retransmits_on_nack() {
+    let mut sender = Sender::new(Mode::NackOnly);
+    let nack = control(PacketType::Nack, 0);
+
+    assert!(!sender.on_reply(Some(nack.as_slice())));
+    assert_eq!(parse(&sender.data_packet(b"x")).sequence_number, 0);
+}
+
+#[test]
+fn nack_only_sender_treats_corrupted_reply_as_nack() {
+    let mut sender = Sender::new(Mode::NackOnly);
+    let broken = corrupt(control(PacketType::Nack, 0));
+
+    assert!(!sender.on_reply(Some(broken.as_slice())));
+}
+
 // ---------- Lähettäjä + vastaanottaja yhdessä, rikkova kanava välissä ----------
 
 // Rikkoo yhden bitin niistä paketeista (data ja vastaukset yhteensä),
@@ -173,7 +230,7 @@ impl Channel {
 }
 
 fn modes() -> Vec<Mode> {
-    vec![Mode::AckNack, Mode::AckOnly]
+    vec![Mode::AckNack, Mode::AckOnly, Mode::NackOnly]
 }
 
 // Siirtää viestit lähettäjältä vastaanottajalle ja palauttaa sen,

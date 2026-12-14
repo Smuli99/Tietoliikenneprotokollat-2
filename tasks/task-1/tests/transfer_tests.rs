@@ -7,7 +7,7 @@ use server::virtual_socket::VirtualSocketConfig;
 
 // lisätään uudet tilat kun valmiina
 fn modes() -> Vec<Mode> {
-    vec![Mode::AckNack]
+    vec![Mode::AckNack, Mode::AckOnly, Mode::NackOnly]
 }
 
 fn run(mode: Mode, messages: &[&str]) -> Vec<String> {
