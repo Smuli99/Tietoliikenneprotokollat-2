@@ -1,22 +1,15 @@
-use std::env::args;
 use std::io::Result;
-
-use server::reliability::protocol::Mode;
-use server::reliability::Reliability;
+use std::time::Duration;
+use server::transport::Transport;
 use server::virtual_socket::VirtualSocketConfig;
 
 fn main() -> Result<()> {
-    let mode = args()
-        .nth(1)
-        .and_then(|arg| Mode::from_arg(&arg))
-        .unwrap_or(Mode::AckNack);
-    
-    let mut receiver = Reliability::new(
+    let mut receiver = Transport::new(
         "127.0.0.1:8080",
-        VirtualSocketConfig::corrupt_percent_only(30),
-        mode,
+        VirtualSocketConfig::default(),
+        Duration::from_secs(5),
     )?;
-
+    
     println!("Virtual Socket server is running on port 8080...");
 
     loop {
