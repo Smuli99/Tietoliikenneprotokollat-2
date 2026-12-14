@@ -1,22 +1,15 @@
-use std::env::args;
 use std::io::{stdin, stdout, Result, Write};
-
-use server::reliability::protocol::Mode;
-use server::reliability::Reliability;
+use std::time::Duration;
+use server::transport::Transport;
 use server::virtual_socket::VirtualSocketConfig;
 
 const MAX_MESSAGE_LEN: usize = 1000;
 
 fn main() -> Result<()> {
-    let mode = args()
-        .nth(1)
-        .and_then(|arg| Mode::from_arg(&arg))
-        .unwrap_or(Mode::AckNack);
-
-    let mut sender = Reliability::new(
+    let mut sender = Transport::new(
         "127.0.0.1:0",
-        VirtualSocketConfig::corrupt_percent_only(30),
-        mode,
+        VirtualSocketConfig::default(),
+        Duration::from_secs(5),
     )?;
 
     let server_address = "127.0.0.1:8080";
