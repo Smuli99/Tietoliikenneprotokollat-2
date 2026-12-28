@@ -1,9 +1,9 @@
-## Reliable Transport Protocol &#9989;
+## Go-Back-N &#9989;
 
-Now make a fully reliable transport protocol on top of UDP. For help refer to e.g. Kurose & Ross: Computer Networking: A Top-Down Approach Chapter 3.4. and version 3.0 of the reliable transport protocol. This protocol is also without pipelining.
+Reliability is often not useful without efficiency and it is not efficient to wait for an ACK for each data packet before we can send the next data packet. Go-Back-N (GBN) is a pipelined reliable transport protocol (a variant is used e.g. by TCP on default). Pipelining means that we can send more than one packet on the route (often defined as size of sender window) before we have to stop and wait for ACKs. For help refer to e.g. Kurose & Ross: Computer Networking: A Top-Down Approach Chapter 3.4.
 
 ### Tasks
 
-1. Implement reliable data transfer on top of UDP that can handle packet loss, packet delay and single bit error (detect error and react accordingly).
+1. Implement GBN on top of UDP.
 
-[View - Reliable Transport Protocol implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/reliable-transport-protocol/tasks/task-1)
+[View - Go-Back-N implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/go-back-n/tasks/task-1)
