@@ -32,3 +32,11 @@ It contains the coursework and assignment returns.
 | # | Task | Status |
 |---|------|--------|
 | 1 | Implement reliable data transfer on top of UDP that can handle packet loss, packet delay and single bit error (detect error and react accordingly) | &#9989; |
+
+## Go-Back-N &#9989;
+
+[View - Go-Back-N implementation](https://github.com/Smuli99/Tietoliikenneprotokollat-2/tree/go-back-n/tasks/task-1)
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Implement GBN on top of UDP | &#9989; |
