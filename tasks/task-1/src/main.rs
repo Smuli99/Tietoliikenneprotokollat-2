@@ -1,14 +1,20 @@
 use std::io::Result;
 use std::time::Duration;
-use server::transport::Transport;
+use server::gbn::GbnTransport;
 use server::virtual_socket::VirtualSocketConfig;
 
 fn main() -> Result<()> {
-    let mut receiver = Transport::new(
-        "127.0.0.1:8080",
-        VirtualSocketConfig::default(),
-        Duration::from_secs(5),
-    )?;
+    let config = VirtualSocketConfig {
+        drop_percent: 10,
+        corrupt_percent: 10,
+        delay_percent: 50,
+        min_delay_ms: 0,
+        max_delay_ms: 20,
+    };
+
+    let timeout = Duration::from_millis(500);
+
+    let mut receiver = GbnTransport::new("127.0.0.1:8080", config, 1, timeout)?;
     
     println!("Virtual Socket server is running on port 8080...");
 

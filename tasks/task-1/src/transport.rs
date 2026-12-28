@@ -91,7 +91,7 @@ impl Transport {
         let mut buffer = [0u8; 1024];
 
         loop {
-            let remaining = deadline - Instant::now();
+            let remaining = deadline.saturating_duration_since(Instant::now());
 
             if remaining.is_zero() {
                 return Ok(false);
